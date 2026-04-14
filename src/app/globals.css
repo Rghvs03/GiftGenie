@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon: #C9F540;
+  --color-lavender: #FAF4FF;
+  --color-lavender-dim: #F5EEFF;
+  --color-primary: #0F0F0F;
+  --color-primary-dark: #0F0F0F;
+  --color-surface: #FAF4FF;
+  --color-surface-white: #FFFFFF;
+  --color-secondary-container: #c7f33e;
+  --color-secondary: #4e6300;
+
+  --font-serif: "Noto Serif", serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-primary-dark);
+    font-family: var(--font-sans);
+  }
+}
