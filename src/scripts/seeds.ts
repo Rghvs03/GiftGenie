@@ -7,6 +7,8 @@ loadEnvConfig(process.cwd());
 import { connectDB } from '../lib/db';
 import Product from '../models/Product';
 import Shop from '../models/Shop';
+import { generateSearchKeywords } from '../lib/searchKeywords';
+import { mock } from './mocks';
 
 const sampleProducts = [
   // Birthday
@@ -47,6 +49,35 @@ const sampleProducts = [
   { name: 'Soft Plush Animal Set', price: 1499, category: 'Kids & Toys' },
 ];
 
+const categoryOccasionMap: Record<string, string[]> = {
+  Birthday: ['Birthday'],
+  Anniversary: ['Anniversary', 'Valentine'],
+  'Home Decor': ['Housewarming'],
+  Personalized: ['Birthday', 'Anniversary'],
+  Festive: ['Diwali', 'Christmas'],
+  'Kids & Toys': ['Birthday'],
+  'Thank You': ['Other'],
+  Graduation: ['Graduation'],
+  Other: ['Other'],
+};
+
+const categoryRecipientMap: Record<string, string[]> = {
+  Birthday: ['Friend', 'Sibling'],
+  Anniversary: ['Partner'],
+  'Home Decor': ['Anyone'],
+  Personalized: ['Mom', 'Friend'],
+  Festive: ['Family', 'Friend'],
+  'Kids & Toys': ['Child'],
+  'Thank You': ['Colleague', 'Boss'],
+  Graduation: ['Friend'],
+  Other: ['Anyone'],
+};
+
+function sanitizeRecipients(values: string[]): ('Mom' | 'Dad' | 'Partner' | 'Friend' | 'Colleague' | 'Child' | 'Grandparent' | 'Sibling' | 'Boss' | 'Anyone')[] {
+  const allowed = new Set(['Mom', 'Dad', 'Partner', 'Friend', 'Colleague', 'Child', 'Grandparent', 'Sibling', 'Boss', 'Anyone']);
+  return values.filter((value): value is ('Mom' | 'Dad' | 'Partner' | 'Friend' | 'Colleague' | 'Child' | 'Grandparent' | 'Sibling' | 'Boss' | 'Anyone') => allowed.has(value));
+}
+
 async function seedShop() {
   const existingShop = await Shop.findOne();
   if (!existingShop) {
@@ -75,20 +106,33 @@ async function runSeed() {
     await Product.deleteMany({ source: 'seeded' });
 
     console.log('Seeding products...');
-    const productsToInsert = sampleProducts.map((p) => ({
-      ...p,
-      slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
-      description: `A beautiful ${p.name} perfect for gifting.`,
-      images: [`https://placehold.co/600x400/CC2200/FFFFFF?text=${encodeURIComponent(p.name)}`],
-      stock: Math.floor(Math.random() * 50) + 10,
-      published: true,
-      source: 'seeded',
-      tags: p.name.toLowerCase().split(' '),
-      occasion: ['Birthday', 'Anniversary'],
-      recipient: ['Friend', 'Partner'],
-      rating: Number((Math.random() * 2 + 3).toFixed(1)), // 3.0 to 5.0
-      reviewCount: Math.floor(Math.random() * 100),
-    }));
+    const productsToInsert = mock.map((p) => {
+      const tags = p.name.toLowerCase().split(' ').filter(Boolean);
+      const occasion = categoryOccasionMap[p.category] ?? ['Other'];
+      const recipient = sanitizeRecipients(categoryRecipientMap[p.category] ?? ['Anyone']);
+
+      return {
+        ...p,
+        slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+        description: `A beautiful ${p.name} perfect for gifting.`,
+        images: [`https://placehold.co/600x400/CC2200/FFFFFF?text=${encodeURIComponent(p.name)}`],
+        stock: Math.floor(Math.random() * 50) + 10,
+        published: true,
+        source: 'seeded',
+        tags,
+        occasion,
+        recipient,
+        searchKeywords: generateSearchKeywords({
+          name: p.name,
+          category: p.category,
+          tags,
+          occasion,
+          recipient,
+        }),
+        rating: Number((Math.random() * 2 + 3).toFixed(1)), // 3.0 to 5.0
+        reviewCount: Math.floor(Math.random() * 100),
+      };
+    });
 
     await Product.insertMany(productsToInsert);
     console.log(`Seeded ${productsToInsert.length} products successfully.`);

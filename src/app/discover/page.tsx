@@ -5,12 +5,14 @@ import { AIPicks } from "@/components/storefront/AIPicks"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { ChatbotFAB } from "@/components/shared/ChatbotFAB"
+import { DiscoverSearchPanel } from "@/components/search/DiscoverSearchPanel"
 
 export default function DiscoverPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-surface">
+      <main className="min-h-screen bg-white">
+        <DiscoverSearchPanel />
         <StorefrontHero />
         <CategoryHub />
         <TrendingGrid />

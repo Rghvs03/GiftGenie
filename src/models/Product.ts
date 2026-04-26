@@ -1,4 +1,5 @@
 import mongoose, { Document, Model, Schema } from 'mongoose';
+import { generateSearchKeywords } from '@/lib/searchKeywords';
 
 export interface IProduct extends Document {
   name: string;
@@ -12,6 +13,7 @@ export interface IProduct extends Document {
   stock: number;
   published: boolean;
   tags: string[];
+  searchKeywords: string[];
   occasion: ('Birthday' | 'Anniversary' | 'Wedding' | 'Housewarming' | 'Baby Shower' | 'Graduation' | 'Valentine' | 'Christmas' | 'Diwali' | 'Other')[];
   recipient: ('Mom' | 'Dad' | 'Partner' | 'Friend' | 'Colleague' | 'Child' | 'Grandparent' | 'Sibling' | 'Boss' | 'Anyone')[];
   has3DModel: boolean;
@@ -40,6 +42,7 @@ const ProductSchema = new Schema<IProduct>({
   stock: { type: Number, required: true, default: 0, min: 0 },
   published: { type: Boolean, required: true, default: false },
   tags: [{ type: String, lowercase: true }],
+  searchKeywords: [{ type: String, lowercase: true, trim: true }],
   occasion: [{
     type: String,
     enum: ['Birthday', 'Anniversary', 'Wedding', 'Housewarming', 'Baby Shower', 'Graduation', 'Valentine', 'Christmas', 'Diwali', 'Other']
@@ -67,11 +70,49 @@ ProductSchema.pre('save', function (next: any) {
     this.discountPercent = Math.round(((this.originalPrice - this.price) / this.originalPrice) * 100);
   }
 
+  if (
+    this.isModified('name') ||
+    this.isModified('category') ||
+    this.isModified('tags') ||
+    this.isModified('occasion') ||
+    this.isModified('recipient') ||
+    !Array.isArray(this.searchKeywords) ||
+    this.searchKeywords.length === 0
+  ) {
+    this.searchKeywords = generateSearchKeywords({
+      name: this.name,
+      category: this.category,
+      tags: this.tags,
+      occasion: this.occasion,
+      recipient: this.recipient,
+    });
+  }
+
   this.updatedAt = new Date();
   next();
 });
 
-ProductSchema.index({ name: 'text', description: 'text', tags: 'text' });
+ProductSchema.post('save', async function (doc: IProduct) {
+  try {
+    const { syncProductToTypesense } = await import('@/services/search/syncProductToTypesense');
+    await syncProductToTypesense(doc);
+  } catch (error) {
+    console.error('Failed syncing product to Typesense:', error);
+  }
+});
+
+ProductSchema.post('findOneAndDelete', async function (doc: IProduct | null) {
+  if (!doc?._id) return;
+
+  try {
+    const { removeProductFromTypesense } = await import('@/services/search/removeProductFromTypesense');
+    await removeProductFromTypesense(String(doc._id));
+  } catch (error) {
+    console.error('Failed removing product from Typesense:', error);
+  }
+});
+
+ProductSchema.index({ name: 'text', description: 'text', tags: 'text', searchKeywords: 'text' });
 
 const Product: Model<IProduct> = mongoose.models.Product || mongoose.model<IProduct>('Product', ProductSchema);
 
