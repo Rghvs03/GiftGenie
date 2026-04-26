@@ -4,10 +4,17 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "ts-node -O \"{\\\"module\\\":\\\"CommonJS\\\"}\" -r tsconfig-paths/register src/scripts/seed.ts"
+    "seed": "ts-node -O \"{\\\"module\\\":\\\"CommonJS\\\"}\" -r tsconfig-paths/register src/scripts/seed.ts",
+    "stitch:init": "npx -y @_davideast/stitch-mcp init",
+    "stitch:doctor": "npx -y @_davideast/stitch-mcp doctor --verbose",
+    "stitch:proxy": "npx -y @_davideast/stitch-mcp proxy"
   },
   "dependencies": {
+    "@ai-sdk/groq": "^3.0.35",
+    "@ai-sdk/react": "^3.0.170",
     "@auth/mongodb-adapter": "^3.11.1",
+    "@radix-ui/react-slot": "^1.2.4",
+    "ai": "^6.0.168",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",

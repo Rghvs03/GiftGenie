@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GiftGenie | AI Curator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#0f0c1b",
+                        "tertiary": "#5e596c",
+                        "surface-variant": "#e1d8f7",
+                        "secondary": "#4e6300",
+                        "on-secondary-fixed": "#354500",
+                        "primary-fixed-dim": "#dfdcdb",
+                        "on-primary": "#f5f2f1",
+                        "on-tertiary": "#f7f0ff",
+                        "on-error": "#ffefec",
+                        "outline": "#797488",
+                        "on-error-container": "#520c00",
+                        "tertiary-fixed-dim": "#e1d9f0",
+                        "tertiary-dim": "#524d5f",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#e0ff89",
+                        "on-secondary-container": "#455900",
+                        "secondary-fixed-dim": "#b9e42e",
+                        "secondary-fixed": "#c7f33e",
+                        "on-secondary-fixed-variant": "#4e6300",
+                        "inverse-primary": "#ffffff",
+                        "background": "#faf4ff",
+                        "on-primary-fixed": "#454444",
+                        "secondary-container": "#c7f33e",
+                        "primary-container": "#edeaea",
+                        "on-surface-variant": "#5e596c",
+                        "on-tertiary-container": "#595467",
+                        "outline-variant": "#b1aabf",
+                        "primary-fixed": "#edeaea",
+                        "on-primary-container": "#575656",
+                        "surface-container": "#ede4ff",
+                        "surface-container-high": "#e7defb",
+                        "surface-container-highest": "#e1d8f7",
+                        "on-tertiary-fixed-variant": "#635e71",
+                        "surface": "#faf4ff",
+                        "on-background": "#302c3d",
+                        "error": "#b02500",
+                        "inverse-on-surface": "#a09aaf",
+                        "surface-container-low": "#f5eeff",
+                        "primary-dim": "#504f4f",
+                        "tertiary-fixed": "#efe7fe",
+                        "on-surface": "#302c3d",
+                        "surface-bright": "#faf4ff",
+                        "error-dim": "#b92902",
+                        "primary": "#5c5b5b",
+                        "on-tertiary-fixed": "#464254",
+                        "on-primary-fixed-variant": "#626060",
+                        "tertiary-container": "#efe7fe",
+                        "error-container": "#f95630",
+                        "surface-dim": "#d9d0f0",
+                        "surface-tint": "#5c5b5b",
+                        "secondary-dim": "#435600"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, .serif { font-family: 'Noto Serif', serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex">
+<!-- SideNavBar (Authority: JSON) -->
+<aside class="hidden lg:flex flex-col h-screen py-8 px-4 bg-[#FAF4FF] dark:bg-slate-950 h-full w-72 border-r-0">
+<div class="mb-12 px-5">
+<span class="font-serif text-xl font-bold text-[#0F0F0F] dark:text-slate-50">GiftGenie</span>
+<div class="mt-6 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-background" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div>
+<p class="font-sans text-sm font-semibold tracking-wide uppercase text-[#0F0F0F]">The Curator</p>
+<p class="text-[10px] text-tertiary uppercase font-bold tracking-widest">AI-Powered Boutique</p>
+</div>
+</div>
+</div>
+<nav class="space-y-4 flex-1">
+<a class="flex items-center gap-4 py-3 text-[#0F0F0F] dark:text-white font-bold border-l-4 border-[#C7F33E] pl-4 font-sans text-sm tracking-wide uppercase transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+                Curator
+            </a>
+<a class="flex items-center gap-4 py-3 text-[#302C3D]/50 dark:text-slate-500 pl-5 font-sans text-sm font-semibold tracking-wide uppercase hover:bg-[#F5EEFF] dark:hover:bg-slate-900 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+                My Vault
+            </a>
+<a class="flex items-center gap-4 py-3 text-[#302C3D]/50 dark:text-slate-500 pl-5 font-sans text-sm font-semibold tracking-wide uppercase hover:bg-[#F5EEFF] dark:hover:bg-slate-900 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+                Trending
+            </a>
+<a class="flex items-center gap-4 py-3 text-[#302C3D]/50 dark:text-slate-500 pl-5 font-sans text-sm font-semibold tracking-wide uppercase hover:bg-[#F5EEFF] dark:hover:bg-slate-900 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+                Gift Guides
+            </a>
+</nav>
+<button class="mt-auto bg-[#0F0F0F] text-white rounded-full py-4 font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
+            New Consultation
+        </button>
+</aside>
+<div class="flex-1 flex flex-col h-screen relative overflow-hidden">
+<!-- TopAppBar (Authority: JSON) -->
+<header class="fixed top-0 w-full z-50 bg-[#FAF4FF]/80 backdrop-blur-md dark:bg-slate-950/80 shadow-xl shadow-[#302C3D]/5 dark:shadow-none">
+<div class="flex justify-between items-center px-6 py-4 w-full max-w-full">
+<div class="flex items-center gap-4">
+<span class="lg:hidden material-symbols-outlined text-on-surface">menu</span>
+<span class="font-serif text-2xl font-bold italic text-[#0F0F0F] dark:text-slate-50">GiftGenie</span>
+</div>
+<div class="flex gap-6 items-center">
+<span class="material-symbols-outlined text-[#302C3D]/60 hover:opacity-70 transition-opacity cursor-pointer" data-icon="history">history</span>
+<span class="material-symbols-outlined text-[#302C3D]/60 hover:opacity-70 transition-opacity cursor-pointer" data-icon="settings">settings</span>
+</div>
+</div>
+</header>
+<!-- Main Content Area: The Curator Interface -->
+<main class="flex-1 pt-24 pb-32 px-6 lg:px-12 max-w-5xl mx-auto w-full flex flex-col hide-scrollbar overflow-y-auto">
+<!-- Hero Header Section -->
+<section class="mb-12">
+<h1 class="text-5xl font-bold tracking-tight text-on-surface leading-tight">Finding the <span class="italic">extraordinary</span> for your loved ones.</h1>
+<div class="mt-6 flex items-center gap-2">
+<div class="px-4 py-1.5 bg-secondary-container rounded-full text-[10px] font-bold uppercase tracking-widest text-on-background">Memory Active</div>
+<div class="flex items-center gap-2 text-sm font-medium text-tertiary">
+<span>Shopping for:</span>
+<span class="text-on-surface font-bold">Mom • 60th Birthday • Zen Aesthetic</span>
+</div>
+</div>
+</section>
+<!-- Conversation Threads -->
+<div class="space-y-12">
+<!-- AI Message 1 -->
+<div class="flex flex-col gap-4 max-w-2xl">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<span class="font-sans text-[10px] font-bold uppercase tracking-widest text-tertiary">GiftGenie AI Assistant</span>
+</div>
+<div class="bg-surface-container-low p-8 rounded-lg rounded-tl-none">
+<p class="serif text-xl text-on-surface leading-relaxed">
+                            Based on her love for Japanese ceramics and morning tea rituals, I've curated a selection of hand-crafted pieces from independent studios in Kyoto. Which of these resonates most with her style?
+                        </p>
+</div>
+</div>
+<!-- AI Pick: Bento/Magazine Style Card Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+<!-- Product Card 1 -->
+<div class="group bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
+<div class="relative h-72">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="minimalist handcrafted ceramic tea set in soft cream and celadon green on a rustic wooden table with morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwbNiQMPSJS5noSBKRHdSl_ymTvllARVnfiOtBk6xe4ymfTUTwX4dYut36dHvbUzm50O69vLANd5h4gKJl7BzSH5ETDlBzaA0ENo86GSVafOS1gMebMIgkRhLfH6-R-W6ln66RJAIU8F8X2U3R9m4E9AD3NhvVhi1cVoQrbRYAOPpoR6i0XlII-TPdJBTF5r-cBF24prand6dJBg4BUKVXvOEEHwsaR_Fb_OjlNTXAEUx7HTBweVGYa-NF4fzzS2RXIqPMsvg6rrLS"/>
+<div class="absolute top-4 left-4 bg-secondary-container text-on-background px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter">AI Pick</div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="serif text-xl font-bold">Kyoto Heirloom Set</h3>
+<span class="font-sans font-bold text-lg">$240</span>
+</div>
+<p class="text-sm text-tertiary mb-6 font-medium">Limited edition kiln-fired stoneware with signature crackle glaze.</p>
+<button class="w-full bg-[#0F0F0F] text-white py-3 rounded-full font-bold text-xs uppercase tracking-widest active:scale-95 transition-transform">View Boutique</button>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="group bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
+<div class="relative h-72">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="abstract minimalist silk scarf with flowing shapes in lavender and moss green colors displayed elegantly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7rlrwOYsZESD6-TdpDD4binmyNyiZmnexWTSjQId-BlKN-AmQ4Y659KWg0T6tczjFngTT10gobwkKGMU8fWK2DSRD0M0t4Y_A4eJhb9rIW-JWMzLIHJpkhFqJ17-L3K4ex22BeDV6qBzYGXk85pbQkrdodb6U-3YNwPa7pL_7AgRT-mMMydBZJ61Z_J8XPCn_0vzO1Bp2F2R2ehF5coQCp-3qiZ-zI-3t2sdng1f5ml17exBpEm2qhjAFl6xngg1gArsN1m7kRfw8"/>
+<div class="absolute top-4 left-4 bg-secondary-container text-on-background px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter">Top Match</div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="serif text-xl font-bold">Silk Flow Scarf</h3>
+<span class="font-sans font-bold text-lg">$115</span>
+</div>
+<p class="text-sm text-tertiary mb-6 font-medium">Hand-painted mulberry silk inspired by Zen ink wash paintings.</p>
+<button class="w-full bg-[#0F0F0F] text-white py-3 rounded-full font-bold text-xs uppercase tracking-widest active:scale-95 transition-transform">View Boutique</button>
+</div>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-col gap-4 max-w-2xl ml-auto items-end">
+<div class="flex items-center gap-3">
+<span class="font-sans text-[10px] font-bold uppercase tracking-widest text-tertiary">You</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</div>
+</div>
+<div class="bg-surface-container-highest p-6 rounded-lg rounded-tr-none text-right">
+<p class="serif text-lg text-on-surface leading-relaxed">
+                            The Kyoto set is beautiful. Can we find something that includes a matching serving tray?
+                        </p>
+</div>
+</div>
+<!-- AI Curator Block (Highlight) -->
+<div class="bg-secondary-container rounded-lg p-10 flex flex-col md:flex-row items-center gap-8 my-12">
+<div class="flex-1">
+<h2 class="serif text-3xl font-bold mb-4">Curating the Set...</h2>
+<p class="text-on-background font-medium leading-relaxed opacity-80">
+                            I'm scanning artisan networks for a reclaimed cedar wood tray that complements the celadon glaze of the ceramics. This addition creates a complete 'Zen Ritual' experience.
+                        </p>
+<div class="mt-8 flex flex-wrap gap-2">
+<button class="px-6 py-2.5 bg-[#0F0F0F] text-white rounded-full text-[10px] font-bold uppercase tracking-widest">Show Trays</button>
+<button class="px-6 py-2.5 border border-[#0F0F0F]/10 text-on-background rounded-full text-[10px] font-bold uppercase tracking-widest">Keep Kyoto Set</button>
+</div>
+</div>
+<div class="w-full md:w-64 h-48 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="artisan wooden tray made of dark reclaimed cedar wood with natural grain texture on a white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQWNTNoiJbM9-qs-QAXWi38jHAT08K2lUAatmjsa0zm3kZ3zqXIbSHQht5uA3RUjjSIE9FRrCWyTeXD4Nw5oc_8A7IfXfgiS6VmqfDYq-rkTYpW34voDoTADy8RMU1vz2_Lx-tNlUIEpgUMnHRxZS_mZBfOOdo21-eoI4yON0H4RBYf4MlWw_VF91Vk6msb6tReymhqcsH91DsMgn7vFzawTIgmsAdGdNfMjmVGzLZhHiddutGNjhXkUDibBDYiig7R62BsyMALLmr"/>
+</div>
+</div>
+</div>
+<!-- Smart Suggestion Chips -->
+<div class="mt-12 flex flex-wrap gap-3">
+<button class="px-5 py-2.5 bg-secondary-container text-on-background rounded-full text-[11px] font-bold uppercase tracking-widest hover:scale-105 transition-transform active:scale-95">Add Gift Wrap</button>
+<button class="px-5 py-2.5 bg-secondary-container text-on-background rounded-full text-[11px] font-bold uppercase tracking-widest hover:scale-105 transition-transform active:scale-95">Check Shipping to NYC</button>
+<button class="px-5 py-2.5 bg-surface-container-high text-on-surface rounded-full text-[11px] font-bold uppercase tracking-widest hover:scale-105 transition-transform active:scale-95">Similar Artists</button>
+</div>
+</main>
+<!-- Floating Chat Input -->
+<div class="fixed bottom-0 left-0 lg:left-72 right-0 p-6 bg-gradient-to-t from-background via-background to-transparent pointer-events-none">
+<div class="max-w-4xl mx-auto w-full pointer-events-auto">
+<div class="bg-surface-container-highest rounded-full p-2 flex items-center gap-2 shadow-2xl shadow-[#302C3D]/10">
+<button class="w-12 h-12 flex items-center justify-center text-on-surface hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-tertiary px-2 font-medium" placeholder="Tell the Genie what you're looking for..." type="text"/>
+<button class="w-12 h-12 bg-[#0F0F0F] text-white flex items-center justify-center rounded-full hover:scale-105 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Widget (Minimized Version Example) -->
+<div class="fixed bottom-24 right-8 z-50 flex flex-col items-end gap-4">
+<!-- Expandable Floating Widget Bubble -->
+<div class="bg-white p-4 rounded-xl shadow-2xl shadow-[#302C3D]/20 max-w-xs border border-surface-container-high">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-8 h-8 bg-secondary-container rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<p class="text-[10px] font-bold uppercase tracking-widest text-on-background">Live Suggestion</p>
+</div>
+<p class="text-sm font-medium text-on-surface mb-3">Found a 20% discount on the Kyoto Set if you buy before midnight.</p>
+<button class="w-full py-2 bg-secondary-container text-on-background text-[10px] font-bold uppercase rounded-full">Apply Now</button>
+</div>
+<!-- The Main Widget Toggle -->
+<button class="w-16 h-16 bg-[#0F0F0F] text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-3xl">chat_bubble</span>
+</button>
+</div>
+<!-- BottomNavBar (Authority: JSON - Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-6 pb-8 pt-4 bg-[#FAF4FF]/90 backdrop-blur-xl dark:bg-slate-950/90 z-50 rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(48,44,61,0.04)]">
+<a class="flex flex-col items-center justify-center bg-[#C7F33E] text-[#0F0F0F] rounded-full px-6 py-2 scale-110" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span class="font-sans text-[10px] font-bold uppercase tracking-tighter">Chat</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#302C3D]/40 dark:text-slate-500 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="redeem">redeem</span>
+<span class="font-sans text-[10px] font-bold uppercase tracking-tighter">Gifts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#302C3D]/40 dark:text-slate-500 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<span class="font-sans text-[10px] font-bold uppercase tracking-tighter">Favorites</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#302C3D]/40 dark:text-slate-500 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-sans text-[10px] font-bold uppercase tracking-tighter">Account</span>
+</a>
+</nav>
+</body></html>

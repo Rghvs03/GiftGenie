@@ -46,6 +46,7 @@ export function Header() {
                 alt="GiftGenie colorful logo"
                 fill
                 priority
+                sizes="(max-width: 767px) 40px, 44px"
                 className="object-contain"
               />
             </motion.div>
@@ -57,7 +58,7 @@ export function Header() {
                 src="/images/GiftGenie_Logo.png"
                 alt="GiftGenie monochrome logo"
                 fill
-                priority
+                sizes="(max-width: 767px) 40px, 44px"
                 className="object-contain"
               />
             </motion.div>
@@ -104,15 +105,15 @@ export function Header() {
             For Shop Owners
           </Link>
           <div className="flex items-center space-x-4">
-            <button className="text-primary-dark/80 hover:text-primary-dark">
+            <button className="text-primary-dark/80 hover:text-primary-dark cursor-pointer">
               <Search className="h-5 w-5" />
               <span className="sr-only">Search</span>
             </button>
-            <button className="text-primary-dark/80 hover:text-primary-dark">
+            <button className="text-primary-dark/80 hover:text-primary-dark cursor-pointer">
               <User className="h-5 w-5" />
               <span className="sr-only">Account</span>
             </button>
-            <button className="text-primary-dark/80 hover:text-primary-dark relative">
+            <button className="text-primary-dark/80 hover:text-primary-dark relative cursor-pointer">
               <ShoppingBag className="h-5 w-5" />
               <span className="sr-only">Cart</span>
               <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary-dark text-[10px] font-bold text-white">

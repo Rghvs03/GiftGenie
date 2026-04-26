@@ -1,9 +1,14 @@
-import { Header } from "@/components/layout/Header"
-import { Footer } from "@/components/layout/Footer"
-import { HeroSection } from "@/components/home/HeroSection"
-import { WhyGiftGenie } from "@/components/home/WhyGiftGenie"
-import { ProcessSection } from "@/components/home/ProcessSection"
-import { TestimonialsSection } from "@/components/home/TestimonialsSection"
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { HeroSection } from "@/components/home/HeroSection";
+import { HomeSectionsSkeleton } from "@/components/skeleton/HomeSectionsSkeleton";
+import dynamic from "next/dynamic";
+
+const HomeBelowFold = dynamic(
+  () =>
+    import("@/components/home/HomeBelowFold").then((mod) => mod.HomeBelowFold),
+  { loading: () => <HomeSectionsSkeleton /> },
+);
 
 export default function Home() {
   return (
@@ -11,11 +16,9 @@ export default function Home() {
       <Header />
       <main className="min-h-screen">
         <HeroSection />
-        <WhyGiftGenie />
-        <ProcessSection />
-        <TestimonialsSection />
+        <HomeBelowFold />
       </main>
       <Footer />
     </>
-  )
+  );
 }
