@@ -3,18 +3,28 @@
 import { type KeyboardEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Mic, Search, ShoppingBag, User } from "lucide-react";
-import { useVoiceSearch } from "@/hooks/useVoiceSearch";
-import { normalizeQuery } from "@/services/search/normalizeQuery";
+import { useVoiceSearch } from "@/features/search/hooks/useVoiceSearch";
+import { normalizeQuery } from "@/features/search/services/normalizeQuery";
+import { useCartStore } from "@/features/cart/store";
 
 export function Header() {
   const [searchValue, setSearchValue] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const items = useCartStore((state) => state.items);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const cartItemCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
   const isDiscoverPage = pathname?.startsWith("/discover");
+  const isShopPage = pathname !== "/";
   const { scrollY } = useScroll();
   const backgroundColor = useTransform(
     scrollY,
@@ -31,18 +41,40 @@ export function Header() {
 
   const goToDiscover = (query: string) => {
     const normalized = normalizeQuery(query);
-    if (!normalized) return;
+    
+    // If query is blanked, clear the search param
+    if (!normalized) {
+      if (pathname === "/discover") {
+        router.replace("/discover", { scroll: false });
+      }
+      return;
+    }
+
     const nextPath = `/discover?q=${encodeURIComponent(normalized)}`;
 
     if (pathname === "/discover") {
-      router.replace(nextPath);
+      router.replace(nextPath, { scroll: false });
       return;
     }
 
     router.push(nextPath);
   };
 
+  // Sync search value with URL param
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q) {
+      setSearchValue(q);
+    } else if (pathname === "/discover") {
+      setSearchValue("");
+    }
+  }, [searchParams, pathname]);
+
   const voice = useVoiceSearch({
+    onInterimQuery: (interimQuery) => {
+      setSearchValue(interimQuery);
+    },
     onFinalQuery: (finalQuery) => {
       setSearchValue(finalQuery);
       goToDiscover(finalQuery);
@@ -91,6 +123,7 @@ export function Header() {
                 alt="GiftGenie colorful logo"
                 fill
                 priority
+                sizes="(max-width: 767px) 40px, 44px"
                 className="object-contain"
               />
             </motion.div>
@@ -102,7 +135,7 @@ export function Header() {
                 src="/images/GiftGenie_Logo.png"
                 alt="GiftGenie monochrome logo"
                 fill
-                priority
+                sizes="(max-width: 767px) 40px, 44px"
                 className="object-contain"
               />
             </motion.div>
@@ -112,7 +145,7 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Center Search */}
+        {/* Center Section: Conditional Rendering based on Page */}
         {isDiscoverPage ? (
           <div className="hidden md:flex flex-1 justify-center px-2 lg:px-6">
             <div className="relative w-full max-w-xl">
@@ -120,7 +153,13 @@ export function Header() {
               <input
                 type="text"
                 value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setSearchValue(val);
+                  if (val === "" && pathname === "/discover") {
+                    goToDiscover("");
+                  }
+                }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search gifts..."
                 className="h-11 w-full rounded-full border border-primary-dark/15 bg-surface-white/85 pl-11 pr-12 text-sm text-primary-dark outline-none transition-colors placeholder:text-primary-dark/50 focus:border-primary-dark/25"
@@ -132,7 +171,10 @@ export function Header() {
                 className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-primary-dark/70 transition-colors hover:bg-primary-dark/5 hover:text-primary-dark"
                 aria-label="Voice search"
               >
-                <Mic className={`h-4 w-4 ${voice.status === "listening" ? "text-primary-dark" : ""}`} />
+                {voice.status === "listening" && (
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#4e6300] opacity-30" />
+                )}
+                <Mic className={`relative z-10 h-4 w-4 transition-transform duration-300 ${voice.status === "listening" ? "scale-110 text-[#4e6300]" : ""}`} />
               </button>
             </div>
           </div>
@@ -141,15 +183,33 @@ export function Header() {
         )}
 
         {/* Utilities */}
-        <div className="flex items-center space-x-5 shrink-0">
+        <div className="flex items-center space-x-6 shrink-0">
           <Link
             href="/shop-owners"
-            className="hidden lg:block text-sm font-medium text-primary-dark/80 hover:text-primary-dark"
+            className="text-sm font-bold uppercase tracking-widest text-primary-dark/80 hover:text-primary-dark transition-colors"
           >
             For Shop Owners
           </Link>
-          <div className="flex items-center space-x-4">
-            {isDiscoverPage ? (
+
+          {(pathname === "/" || (!isDiscoverPage && pathname !== "/")) && (
+            <Link
+              href="/discover"
+              className="text-sm font-bold uppercase tracking-widest text-primary-dark/80 hover:text-primary-dark transition-colors"
+            >
+              Discover
+            </Link>
+          )}
+          
+          {isShopPage && (
+            <div className="flex items-center space-x-4">
+              <Link href="/cart" className="relative text-primary-dark/80 hover:text-primary-dark transition-colors" aria-label="Cart">
+                <ShoppingBag className="w-5 h-5" />
+                {mounted && cartItemCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-secondary-container text-black text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartItemCount}
+                  </span>
+                )}
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileSearchOpen((prev) => !prev)}
@@ -159,30 +219,8 @@ export function Header() {
                 <Search className="h-5 w-5" />
                 <span className="sr-only">Toggle search</span>
               </button>
-            ) : null}
-            {/* <button
-              type="button"
-              onClick={submitSearch}
-              className="hidden md:inline-flex text-primary-dark/80 hover:text-primary-dark"
-              aria-label="Run search"
-            >
-              <Search className="h-5 w-5" />
-            </button> */}
-            <button className="w-full sm:w-auto min-w-10 font-semibold" onClick={() => router.push('/discover')}>
-                Discover
-              </button>
-            <button type="button" className="text-primary-dark/80 hover:text-primary-dark">
-              <User className="h-5 w-5" />
-              <span className="sr-only">Account</span>
-            </button>
-            <button type="button" className="text-primary-dark/80 hover:text-primary-dark relative">
-              <ShoppingBag className="h-5 w-5" />
-              <span className="sr-only">Cart</span>
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary-dark text-[10px] font-bold text-white">
-                0
-              </span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -193,7 +231,13 @@ export function Header() {
             <input
               type="text"
               value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
+              onChange={(event) => {
+                const val = event.target.value;
+                setSearchValue(val);
+                if (val === "" && pathname === "/discover") {
+                  goToDiscover("");
+                }
+              }}
               onKeyDown={handleKeyDown}
               placeholder="Search gifts..."
               className="h-11 w-full rounded-full border border-primary-dark/15 bg-surface-white/90 pl-11 pr-12 text-sm text-primary-dark outline-none transition-colors placeholder:text-primary-dark/50 focus:border-primary-dark/25"
@@ -205,7 +249,10 @@ export function Header() {
               className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-primary-dark/70 transition-colors hover:bg-primary-dark/5 hover:text-primary-dark"
               aria-label="Voice search"
             >
-              <Mic className={`h-4 w-4 ${voice.status === "listening" ? "text-primary-dark" : ""}`} />
+              {voice.status === "listening" && (
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#4e6300] opacity-30" />
+              )}
+              <Mic className={`relative z-10 h-4 w-4 transition-transform duration-300 ${voice.status === "listening" ? "scale-110 text-[#4e6300]" : ""}`} />
             </button>
           </div>
           {voice.error ? <p className="mt-2 text-xs text-primary-dark/60">{voice.error.message}</p> : null}

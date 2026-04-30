@@ -308,7 +308,7 @@ If built correctly, GiftGenie should feel like:
 
 ---
 
-# Phase 2: Storefront Homepage Integration
+<!-- # Phase 2: Storefront Homepage Integration
 
 Based on the newly retrieved Stitch MCP \"Storefront Homepage\" screen (Project `12010500487355128429`), we will translate the design into Next.js components to act as the primary shopping hub, directly following the Progressive Commitment philosophy.
 
@@ -361,4 +361,276 @@ Based on the Stitch HTML structure, we will build these highly specific server/c
 ### Manual Verification
 - Run `npm run dev`. Navigate from `/` (Landing) to `/shop` (Storefront Homepage).
 - Verify the \"No-Line Rule\" and \"Tonal Layering\" are respected.
-- Ensure the horizontal Category Hub scrolling works perfectly on Desktop and Mobile.
+- Ensure the horizontal Category Hub scrolling works perfectly on Desktop and Mobile. -->
+
+# 🤖 FEATURE ADDITION — AI CHATBOT SYSTEM
+
+## 🤖 AI Chatbot System — Guided Intelligence Layer
+
+The chatbot is not a support feature.
+
+It is:
+> A **real-time decision engine interface** embedded inside the product experience
+
+It must function as a **bridge between user intent and structured product data**, not as a generic conversational agent.
+
+---
+
+## 🎯 Objective
+
+Reduce decision friction by:
+- Understanding vague intent
+- Converting it into structured queries
+- Returning **real, purchasable products**
+- Guiding users toward confident actions
+
+---
+
+## 🧠 System Design Philosophy
+
+### 1. Dual-Mode Intelligence
+
+The chatbot operates in two distinct modes:
+
+#### 🎁 Customer Mode (Default)
+- Acts as a **gift advisor**
+- Focuses on:
+  - Occasion
+  - Relationship
+  - Budget
+  - Emotional context
+
+Goal:
+> Help users decide *what to buy*
+
+---
+
+#### 🛍️ Seller Mode (Admin Panel)
+- Acts as a **business assistant**
+- Focuses on:
+  - Product listing help
+  - Pricing suggestions
+  - Sales improvement
+
+Goal:
+> Help sellers decide *how to sell better*
+
+---
+
+👉 Mode must be determined by:
+- Route context (`/shop` vs `/admin`)
+- OR authenticated user role
+
+---
+
+## 🏗️ Architecture
+
+Custom Chat UI (Stitch Design)
+↓
+Interaction Layer (Vercel AI SDK)
+↓
+API Route (/api/chat)
+↓
+Intelligence Layer (Groq LLM)
+↓
+Tool Layer (MongoDB Queries)
+↓
+Structured UI Response (Product Cards / Insights)
+
+
+---
+
+## 🧩 Core Components
+
+### 1. Interface Layer (UI)
+
+- Fully custom Stitch-based UI (no default components)
+- Includes:
+  - Chat bubbles
+  - Typing state
+  - Quick suggestion chips
+  - Product card rendering
+
+👉 UI must feel like:
+> A native part of the shopping experience, not a widget
+
+---
+
+### 2. Interaction Layer
+
+Handled via Vercel AI SDK:
+- Message state management
+- Streaming responses
+- API communication
+
+---
+
+### 3. Intelligence Layer
+
+Powered by Groq (LLM)
+
+Responsibilities:
+- Interpret user intent
+- Ask clarifying questions
+- Decide when to call tools
+- Format responses
+
+---
+
+### 4. Tool Layer (CRITICAL)
+
+The chatbot must not rely on hallucination.
+
+It must use **real data via tools**:
+
+#### `searchProducts()`
+- Queries MongoDB catalog
+- Filters by:
+  - keywords
+  - category
+  - price range
+
+#### `getProductDetails()`
+- Fetches detailed info for UI rendering
+
+#### `getSellerHelp()`
+- Returns structured guidance for sellers
+
+---
+
+👉 Principle:
+> AI suggests → Tools verify → UI displays
+
+---
+
+## 🔄 Data Flow
+
+User Input
+↓
+Intent Extraction (LLM)
+↓
+Tool Decision (LLM)
+↓
+MongoDB Query (Products)
+↓
+Structured Data
+↓
+AI Formatting
+↓
+UI Rendering (Cards + Text)
+
+
+---
+
+## 🎯 Behavior Rules
+
+### Customer Mode
+
+- Always prefer **real product suggestions**
+- Never output generic gift ideas without DB lookup
+- Ask follow-up questions when input is vague
+- Keep responses concise and actionable
+
+---
+
+### Seller Mode
+
+- Provide structured, step-by-step guidance
+- Focus on actionable improvements
+- Avoid unnecessary verbosity
+
+---
+
+## ⚠️ Guardrails
+
+- Never hallucinate products
+- If no results:
+  - Ask user to refine query
+  - OR suggest alternatives
+- Limit response length
+- Handle failures gracefully:
+  - DB failure → fallback suggestions
+  - AI failure → predefined responses
+
+---
+
+## ⚡ Performance Considerations
+
+- Use low-latency models (Groq)
+- Stream responses for perceived speed
+- Limit message history (context window control)
+- Cache frequent queries (optional)
+
+---
+
+## 🎨 UX Integration
+
+### Entry Points
+
+- Floating Chat Button (global)
+- Inline triggers:
+  - “Ask AI”
+  - “Find perfect gift”
+
+---
+
+### Guided Interactions
+
+- Predefined chips:
+  - “Gift for girlfriend”
+  - “Under ₹1000”
+  - “Birthday gifts”
+
+---
+
+### Output Format
+
+Responses must combine:
+- Short explanation
+- Product cards (primary)
+- Optional follow-up question
+
+---
+
+## 🧠 Strategic Impact
+
+If implemented correctly:
+
+- Users spend less time searching
+- Conversion rate increases
+- Platform feels intelligent and differentiated
+
+---
+
+## 🚀 Hackathon Priority Scope
+
+### Must Have
+- Dual-mode chatbot
+- MongoDB product integration
+- Streaming chat UI
+- Basic tool calling
+
+### Nice to Have
+- Quick suggestion chips
+- Product card rendering
+- Follow-up question flow
+
+---
+
+## 🧭 Success Criteria
+
+The chatbot is successful if:
+
+- Users can find a gift in < 30 seconds
+- Suggestions feel relevant, not generic
+- Responses always map to real products
+- Interaction feels guided, not conversational
+
+---
+
+## 🔚 Final Principle
+
+> The chatbot should not feel like “AI”
+
+It should feel like:
+> “The app just understands what I want”

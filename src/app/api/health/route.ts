@@ -1,4 +1,4 @@
-import { connectDB } from '@/lib/db';
+import { connectDB } from '@/server/db';
 import { NextResponse } from 'next/server';
 
 export async function GET() {

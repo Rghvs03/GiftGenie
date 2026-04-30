@@ -1,88 +1,90 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import Image from "next/image"
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { Star, Quote } from "lucide-react";
 
 export function TestimonialsSection() {
+  const testimonials = [
+    {
+      name: "Kiara D.",
+      avatar: "/images/tunde.png",
+      text: "GiftGenie was a breath of fresh air. Finding the right gift usually takes weeks, but their AI curated it instantly. I stayed within my budget and didn't want to leave. Great value for money!",
+      bgClass: "bg-lavender border border-primary-dark/5",
+      transforms: "md:-rotate-3 md:-translate-y-4 lg:-rotate-6 hover:scale-[1.03] hover:-translate-y-1",
+      zIndex: "z-0 relative hover:z-20",
+    },
+    {
+      name: "Navya S.",
+      avatar: "/images/chinelo.png",
+      text: "From browsing to checkout, everything was smooth. The packaging was so cute and had this modern vibe. I even hosted a small hangout and gave out these gifts! Will definitely use again.",
+      bgClass: "bg-surface-white border border-primary-dark/10 shadow-xl",
+      transforms: "md:scale-105 hover:scale-[1.08] hover:-translate-y-1",
+      zIndex: "z-10 relative hover:z-30",
+    },
+    {
+      name: "Ayaan K.",
+      avatar: "/images/idris.png",
+      text: "I needed a quick anniversary pick and GiftGenie delivered. The selection was vast, the recommendations were spot-on, and the wrapping was super premium. 10/10 experience.",
+      bgClass: "bg-neon/15 border border-primary-dark/5",
+      transforms: "md:rotate-3 md:translate-y-4 lg:rotate-6 hover:scale-[1.03] hover:-translate-y-1",
+      zIndex: "z-0 relative hover:z-20",
+    }
+  ];
+
   return (
-    <section className="bg-lavender pb-32 px-6">
-      <div className="mx-auto max-w-7xl">
+    <section className="bg-surface-white py-24 md:py-32 px-6 overflow-hidden">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
         <motion.div 
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7 }}
-          className="bg-surface-white rounded-[2.5rem] p-12 md:p-20 shadow-[0_10px_40px_rgba(48,44,61,0.03)] relative overflow-hidden"
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col items-center md:items-start text-center md:text-left mb-16 md:mb-24"
         >
-          {/* Giant Decorative Quote */}
-          <div className="absolute top-10 right-10 md:top-20 md:right-20 text-[200px] leading-none font-serif text-lavender-dim/50 select-none pointer-events-none">
-            "
+          <div className="inline-flex items-center gap-2 bg-primary-dark text-neon px-4 py-2 rounded-full text-xs font-bold tracking-widest uppercase mb-8 shadow-md">
+            <Star className="w-4 h-4 fill-neon" />
+            The GiftGenie Effect
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
-            {/* Left Column */}
-            <div className="md:col-span-5 flex flex-col justify-center">
-              <h2 className="font-serif text-4xl md:text-5xl font-bold text-primary-dark mb-6">
-                What the<br />Curators say.
-              </h2>
-              <p className="text-sm text-primary-dark/60 max-w-xs">
-                Real stories from our community of thoughtful gifters.
-              </p>
-            </div>
-
-            {/* Right Column (Quotes) */}
-            <div className="md:col-span-7 space-y-16">
-              
-              {/* Quote 1 */}
-              <div className="flex gap-6 items-start">
-                <div className="shrink-0">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-4 border-lavender/30">
-                    <Image 
-                      src="/images/avatar_elena.png" 
-                      alt="Elena R." 
-                      width={64} 
-                      height={64} 
-                      className="object-cover w-full h-full"
-                    />
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <p className="font-serif italic text-xl md:text-2xl text-primary-dark mb-4 leading-relaxed">
-                    "Finally, a service that understands style. I found the perfect housewarming gift in 2 minutes for a friend who is notoriously hard to shop for."
-                  </p>
-                  <p className="text-xs font-bold tracking-widest uppercase text-secondary">
-                    — Elena R., Interior Designer
-                  </p>
-                </div>
-              </div>
-
-              {/* Quote 2 */}
-              <div className="flex gap-6 items-start">
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-4 border-lavender/30">
-                    <Image 
-                      src="/images/avatar_marcus.png" 
-                      alt="Marcus T." 
-                      width={64} 
-                      height={64} 
-                      className="object-cover w-full h-full"
-                    />
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <p className="font-serif italic text-xl md:text-2xl text-primary-dark mb-4 leading-relaxed">
-                    "The wrapping alone is worth it. It felt like I spent hours putting it together, but GiftGenie did all the heavy lifting."
-                  </p>
-                  <p className="text-xs font-bold tracking-widest uppercase text-secondary">
-                    — Marcus T., Creative Director
-                  </p>
-                </div>
-              </div>
-
-            </div>
-          </div>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-primary-dark tracking-tight leading-[1.1]">
+            Perfect gifts. Zero stress. <br className="hidden md:block"/> Unforgettable memories.
+          </h2>
         </motion.div>
+
+        {/* Cards Desktop/Mobile Layout */}
+        <div className="flex flex-col md:flex-row items-center justify-center gap-10 md:gap-4 lg:gap-8">
+          {testimonials.map((t, i) => (
+            <motion.div
+              key={t.name}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -50px 0px" }}
+              transition={{ duration: 0.4, delay: i * 0.1, ease: "easeOut" }}
+              className={`w-full max-w-[340px] ${t.zIndex}`}
+            >
+              <div 
+                className={`w-full h-full rounded-[2rem] p-8 md:p-10 ${t.bgClass} ${t.transforms} transition-transform duration-300 ease-out cursor-default group transform-gpu`}
+              >
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-surface-white shrink-0 shadow-sm bg-primary-dark/5">
+                    <Image src={t.avatar} alt={t.name} width={48} height={48} loading="lazy" className="object-cover w-full h-full" />
+                  </div>
+                  <h3 className="font-bold text-sm text-primary-dark font-sans">{t.name}</h3>
+                </div>
+                
+                <p className="text-primary-dark/80 text-[15px] leading-relaxed font-medium">
+                  {t.text}
+                </p>
+                
+                <div className="flex justify-end mt-8">
+                  <Quote className="w-8 h-8 text-primary-dark/10 fill-primary-dark/10 group-hover:text-neon group-hover:fill-neon transition-colors duration-300" />
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
-  )
+  );
 }

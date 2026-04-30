@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { connectDB } from '@/lib/db';
-import User from '@/models/User';
+import { connectDB } from '@/server/db';
+import User from '@/server/models/User';
 import { z } from 'zod';
 
 const registerSchema = z.object({

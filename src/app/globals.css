@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-neon: #C9F540;
-  --color-lavender: #FAF4FF;
-  --color-lavender-dim: #F5EEFF;
-  --color-primary: #0F0F0F;
-  --color-primary-dark: #0F0F0F;
-  --color-surface: #FAF4FF;
-  --color-surface-white: #FFFFFF;
+  --color-neon: #c9f540;
+  --color-lavender: #faf4ff;
+  --color-lavender-dim: #f5eeff;
+  --color-primary: #0f0f0f;
+  --color-primary-dark: #0f0f0f;
+  --color-surface: #faf4ff;
+  --color-surface-white: #ffffff;
   --color-secondary-container: #c7f33e;
   --color-secondary: #4e6300;
 
@@ -16,9 +16,72 @@
 }
 
 @layer base {
+  html,
   body {
     background-color: var(--color-surface);
     color: var(--color-primary-dark);
     font-family: var(--font-sans);
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none !important;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@layer utilities {
+  .scrollbar-brand {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .scrollbar-brand::-webkit-scrollbar {
+    display: none !important;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+
+  .skeleton-premium {
+    background-image: linear-gradient(
+      110deg,
+      rgba(201, 245, 64, 0.12) 8%,
+      rgba(255, 255, 255, 0.9) 18%,
+      rgba(201, 245, 64, 0.12) 33%
+    );
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-premium {
+    animation: none;
   }
 }

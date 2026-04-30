@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { searchProducts } from '@/services/search/searchProducts';
+import { searchProducts } from '@/features/search/services/searchProducts';
 
 const requestSchema = z.object({
   query: z.string().min(1, 'Query is required').max(200),

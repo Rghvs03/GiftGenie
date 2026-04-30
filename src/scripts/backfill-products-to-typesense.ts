@@ -3,7 +3,7 @@ import { loadEnvConfig } from '@next/env';
 
 loadEnvConfig(process.cwd());
 
-import { connectDB } from '../lib/db';
+import { connectDB } from '../server/db';
 import Product from '../models/Product';
 import { getTypesenseClient, getTypesenseCollectionName } from '../lib/typesense';
 import { mapProductToTypesenseDoc } from '../services/search/mapProductToTypesenseDoc';

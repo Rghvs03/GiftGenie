@@ -92,7 +92,7 @@ export function Footer() {
               placeholder="Email"
               className="bg-transparent border-none focus:outline-none text-sm px-4 w-full text-white placeholder-gray-500"
             />
-            <button className="bg-neon text-primary-dark rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap hover:bg-neon/90 transition">
+            <button className="bg-neon text-primary-dark rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap hover:bg-neon/90 transition cursor-pointer">
               Join
             </button>
           </div>

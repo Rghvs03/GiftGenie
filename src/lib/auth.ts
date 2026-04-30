@@ -1,8 +1,8 @@
 import NextAuth, { NextAuthConfig, DefaultSession } from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { connectDB } from './db';
-import User from '@/models/User';
+import { connectDB } from '../server/db';
+import User from '@/server/models/User';
 
 declare module 'next-auth' {
   interface Session {
