@@ -50,10 +50,10 @@ function normalizeRecipients(recipient: unknown): string[] {
 async function runSeed() {
   try {
     // Dynamic imports to ensure ENV is loaded first
-    const { connectDB } = await import("../server/db");
-    const Product = (await import("../models/Product")).default;
-    const Shop = (await import("../models/Shop")).default;
-    const { generateSearchKeywords } = await import("../lib/searchKeywords");
+    const { connectDB } = await import("@/server/db");
+    const Product = (await import("@/server/models/Product")).default;
+    const Shop = (await import("@/server/models/Shop")).default;
+    const { generateSearchKeywords } = await import("@/features/search/services/searchKeywords");
     const { MOCK_PRODUCTS } = await import("../mock");
 
     console.log("Connecting to DB...");

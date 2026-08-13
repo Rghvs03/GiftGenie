@@ -23,7 +23,7 @@ export function HeroSection() {
             >
               <span className="block whitespace-nowrap">
                 The Gift They&apos;ll
-              </span>
+              </span>{" "}
               <span className="block whitespace-nowrap">Actually Love.</span>
             </motion.h1>
 
@@ -57,6 +57,7 @@ export function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="w-full sm:w-auto min-w-50 border-primary-dark text-primary-dark font-bold hover:bg-black/5"
+                onClick={() => router.push("/shop-owners")}
               >
                 For Shop Owners →
               </Button>

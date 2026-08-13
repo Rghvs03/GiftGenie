@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { searchVaultProducts } from "@/server/services/mongo-service";
+import { searchChatbotProducts } from "@/server/services/mongo-service";
 
 export const searchGifts = tool({
   description:
@@ -15,7 +15,7 @@ export const searchGifts = tool({
     recipient: z
       .string()
       .describe(
-        "Who the gift is for, such as Mom, Dad, Partner, Friend, Colleague, Child, Grandparent, Sibling, Boss, or Anyone.",
+        "Who the gift is for (e.g. Mom, Dad, Brother, Wife, Colleague).",
       )
       .optional(),
     minPrice: z
@@ -29,17 +29,17 @@ export const searchGifts = tool({
     occasion: z
       .string()
       .describe(
-        "Category or Occasion of the gift (e.g. Birthday, Anniversary, Decor).",
+        "Category or Occasion of the gift (e.g. Birthday, Anniversary, Wedding).",
       )
       .optional(),
-    tags: z
+    vibes: z
       .array(z.string())
-      .describe("Specific tags filtering the items")
+      .describe("Specific vibes or tags filtering the items (e.g., Luxury, Practical, Geeky)")
       .optional(),
   }),
   execute: async (args) => {
     try {
-      const { description, minPrice, maxPrice, occasion, recipient, tags } = args || {};
+      let { description, minPrice, maxPrice, occasion, recipient, vibes } = args || {};
       
       const parsedMin = minPrice !== undefined && minPrice !== null ? Number(minPrice) : 0;
       const parsedMax = maxPrice !== undefined && maxPrice !== null ? Number(maxPrice) : 1000000;
@@ -49,14 +49,37 @@ export const searchGifts = tool({
           ? [parsedMin, parsedMax] 
           : undefined;
 
-      const products = await searchVaultProducts({
+      // Fuzzy Map Synonyms
+      if (recipient) {
+        const r = recipient.toLowerCase();
+        if (['brother', 'sister', 'bhai', 'behen'].includes(r)) recipient = 'Sibling';
+        if (['wife', 'husband', 'girlfriend', 'boyfriend', 'spouse'].includes(r)) recipient = 'Partner';
+        if (['mother', 'mommy', 'maa'].includes(r)) recipient = 'Mom';
+        if (['father', 'daddy', 'papa'].includes(r)) recipient = 'Dad';
+      }
+
+      // In the real world, this would use a vector semantic search or Atlas Vector Search.
+      // For now, we use the optimized searchChatbotProducts.
+      const products = await searchChatbotProducts({
         description,
         priceRange,
         occasion,
         recipient,
-        tags,
+        tags: vibes,
       });
-      return products;
+
+      // We ONLY return the most critical fields to the LLM to save tokens, 
+      // but we EXPLICITLY include aiJustification so the LLM knows why it was chosen.
+      return products.map(p => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        price: p.price,
+        description: p.description,
+        images: p.images,
+        reason: p.reason,
+        aiJustification: (p as any).aiJustification || "A great premium gift option.",
+      }));
     } catch (error) {
       console.error("Tool execution error:", error);
       return [];

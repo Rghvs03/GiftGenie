@@ -130,7 +130,7 @@ export function ProductCard({ product, onClick, className = "" }: ProductCardPro
             <div className="bg-gray-50 border border-gray-100 p-1.5 md:p-2 rounded-xl md:rounded-xl flex flex-col items-center justify-center min-w-[55px] md:min-w-[70px]">
               <div className="flex items-center gap-1 text-primary-dark font-black text-xs md:text-sm">
                 <Star size={12} fill="#4e6300" className="md:w-3 md:h-3 text-[#4e6300]" />
-                {product.rating || 4.9}
+                {product.rating ? Number(product.rating).toFixed(1) : "4.9"}
               </div>
               <span className="text-[7px] md:text-[8px] text-primary-dark/30 font-bold uppercase tracking-tight">
                 {product.reviewCount || "250"}+

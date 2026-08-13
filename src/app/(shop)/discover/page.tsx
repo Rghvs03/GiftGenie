@@ -3,7 +3,6 @@ import { CategoryHub } from "@/features/storefront/components/CategoryHub";
 import { ProductGrid } from "@/features/storefront/components/ProductGrid";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ChatbotFAB } from "@/features/chatbot/components/ChatbotFAB";
 import { getPaginatedProducts } from "@/server/services/mongo-service";
 import { searchProductsAction } from "@/features/storefront/actions";
 
@@ -67,7 +66,6 @@ export default async function DiscoverPage({
         />
       </main>
       <Footer />
-      <ChatbotFAB />
     </>
   );
 }

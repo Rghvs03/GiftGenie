@@ -46,7 +46,7 @@ export function buildTypesenseQuery(
   }
 
   return {
-    q: normalizedQuery,
+    q: normalizedQuery || '*',
     query_by: 'searchKeywords,name,tags,recipient,occasion,description',
     query_by_weights: '12,8,6,5,5,2',
     filter_by: filters.join(' && '),

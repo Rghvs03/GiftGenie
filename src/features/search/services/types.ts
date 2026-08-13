@@ -28,6 +28,7 @@ export type ProductSearchResultItem = {
   category: string;
   recipient: string[];
   occasion: string[];
+  description: string;
 };
 
 export type ProductSearchResponse = {

@@ -21,23 +21,25 @@ export type TypesenseProductDocument = {
 };
 
 export function mapProductToTypesenseDoc(product: IProduct): TypesenseProductDocument {
+  const primaryVariant = product.variants?.[0];
+  
   return {
     id: String(product._id),
     name: product.name,
     slug: product.slug,
     description: product.description,
     category: product.category,
-    tags: product.tags,
-    occasion: product.occasion,
-    recipient: product.recipient,
+    tags: product.giftingProfile?.vibes || [],
+    occasion: product.giftingProfile?.occasions || [],
+    recipient: product.giftingProfile?.recipients || [],
     searchKeywords: product.searchKeywords,
-    price: product.price,
-    stock: product.stock,
+    price: primaryVariant?.price || 0,
+    stock: primaryVariant?.stock || 0,
     published: product.published,
     featured: product.featured,
     rating: product.rating,
     reviewCount: product.reviewCount,
-    images: product.images,
-    createdAt: product.createdAt ? new Date(product.createdAt).getTime() : undefined,
+    images: primaryVariant?.images || [],
+    createdAt: product.createdAt ? new Date(product.createdAt).getTime() : Date.now(),
   };
 }

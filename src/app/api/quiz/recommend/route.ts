@@ -3,7 +3,7 @@
 // No LLM needed: structured quiz answers map directly to MongoDB query params.
 
 import { NextResponse } from "next/server";
-import { searchVaultProducts } from "@/server/services/mongo-service";
+import { searchChatbotProducts } from "@/server/services/mongo-service";
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const products = await searchVaultProducts({
+    const products = await searchChatbotProducts({
       recipient,
       occasion,
       priceRange,

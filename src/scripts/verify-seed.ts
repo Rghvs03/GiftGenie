@@ -4,7 +4,7 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 import { connectDB } from "../server/db";
-import Product from "../models/Product";
+import Product from "@/server/models/Product";
 import { MOCK_PRODUCTS } from "../mock";
 
 async function verifySeed() {

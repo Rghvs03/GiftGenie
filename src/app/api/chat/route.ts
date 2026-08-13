@@ -69,88 +69,30 @@ function summarizeToolUsage(toolName: string, result: unknown): string {
  * that convertToModelMessages expects (i.e., with a `parts` array).
  */
 function normalizeToUIMessage(m: any) {
-  const imageHintFromAttachment = (att: any) => {
-    const name = att?.name || att?.filename || "image";
-    return {
-      type: "text",
-      text: `[User shared an image reference: ${name}. Use it as style/context signal.]`,
-    };
-  };
+  let newContent = typeof m.content === "string" ? m.content : extractMessageText(m);
 
-  // If parts already exist, sanitize them to avoid provider-specific content shape errors.
-  if (Array.isArray(m.parts) && m.parts.length > 0) {
-    const sanitizedParts = m.parts
-      .map((p: any) => {
-        if (p?.type === "file" || p?.type === "image") {
-          return {
-            type: "text",
-            text: "[User shared an image reference. Use it as style/context signal.]",
-          };
-        }
-
-        if (
-          p?.type === "tool-invocation" ||
-          p?.type === "tool-call" ||
-          p?.type === "tool-result" ||
-          (typeof p?.type === "string" && p.type.startsWith("tool-"))
-        ) {
-          const toolName =
-            p?.toolInvocation?.toolName || p?.toolName || p?.name || "tool";
-          const toolResult =
-            p?.toolInvocation?.result || p?.result || p?.output || null;
-          return {
-            type: "text",
-            text: summarizeToolUsage(toolName, toolResult),
-          };
-        }
-
-        return p;
-      })
-      .filter(Boolean);
-
-    return {
-      ...m,
-      parts:
-        sanitizedParts.length > 0
-          ? sanitizedParts
-          : [{ type: "text", text: String(m.content || "") }],
-    };
-  }
-
-  // Build parts from legacy fields
-  const parts: any[] = [];
-
-  // 1. Text content
-  if (m.content) {
-    parts.push({ type: "text", text: String(m.content) });
-  }
-
-  // 2. Image attachments (for vision routing)
-  if (Array.isArray(m.experimental_attachments)) {
-    for (const att of m.experimental_attachments) {
-      if (att.url) {
-        // Keep image context as text to ensure provider-compatible message content.
-        parts.push(imageHintFromAttachment(att));
-      }
-    }
-  }
-
-  // 3. Tool invocations (from previous assistant turns)
+  // Append tool summaries directly to text to avoid multi-part array crashes on Groq API
   if (Array.isArray(m.toolInvocations)) {
     for (const ti of m.toolInvocations) {
-      parts.push({
-        type: "text",
-        text: summarizeToolUsage(ti.toolName || "tool", ti.result),
-      });
+      newContent += "\n" + summarizeToolUsage(ti.toolName || "tool", ti.result);
     }
   }
 
-  // Fallback: if still empty, push empty text
-  if (parts.length === 0) {
-    parts.push({ type: "text", text: "" });
+  // Vercel AI SDK 3.3 REQUIRES `parts` to be an array, otherwise `convertToModelMessages` crashes.
+  // We reconstruct `parts` with our modified text and preserve any images.
+  let newParts: any[] = [];
+  if (Array.isArray(m.parts)) {
+     const imageParts = m.parts.filter((p: any) => p.type === "image" || p.type === "file" || p.image || p.url);
+     newParts = [{ type: "text", text: newContent.trim() }, ...imageParts];
+  } else {
+     newParts = [{ type: "text", text: newContent.trim() }];
   }
 
-  return { ...m, parts };
+  return {
+    ...m,
+    content: newContent.trim(),
+    parts: newParts
+  };
 }
 
 function extractMessageText(m: any): string {
@@ -205,7 +147,6 @@ function compactMessagesForModel(
     compacted.unshift({
       ...message,
       content: truncatedText,
-      parts: [{ type: "text", text: truncatedText }],
     });
     usedChars = maxChars;
   }
@@ -392,11 +333,13 @@ export async function POST(req: Request) {
     const compactUiMessages = compactMessagesForModel(uiMessages);
 
     // Check if any message contains an image attachment to trigger Vision routing
-    const hasImageAttachment = recentRawMessages.some(
-      (m: any) =>
-        Array.isArray(m.experimental_attachments) &&
-        m.experimental_attachments.length > 0,
-    );
+    const hasImageAttachment = recentRawMessages.some((m: any) => {
+      if (Array.isArray(m.experimental_attachments) && m.experimental_attachments.length > 0) return true;
+      if (Array.isArray(m.parts)) {
+        return m.parts.some((p: any) => p.type === "image" || p.type === "file" || p.image || p.url);
+      }
+      return false;
+    });
 
     const recentUserContext = buildRecentUserContext(recentRawMessages);
     const latestUserText = extractMessageText(
@@ -412,7 +355,7 @@ export async function POST(req: Request) {
 
     // Dynamic Model Routing (Master Prompt)
     const activeModelString = hasImageAttachment
-      ? "meta-llama/llama-4-scout-17b-16e-instruct"
+      ? "qwen/qwen3.6-27b"
       : "llama-3.3-70b-versatile";
 
     const customerModelFallbacks = hasImageAttachment
@@ -490,6 +433,17 @@ export async function POST(req: Request) {
           "- For broad prompts like 'suggest' or 'recommend a gift', provide concise textual suggestions first and ask one clarifying question.",
           "- Present the tool results naturally as curated recommendations.",
           "- If the tool returns no results, give one short fallback line and ask for one refinement (budget, recipient style, or occasion).",
+          "",
+          "LANGUAGE RULE:",
+          "- ALWAYS mirror the user's language. If they speak Hindi/Hinglish, reply in Hindi/Hinglish. If English, reply in English. Fall back to English otherwise.",
+          "",
+          "SUGGESTED QUESTIONS (CHIPS):",
+          "- ALWAYS end your response with exactly 3 highly relevant follow-up actions for the user to click.",
+          "- CHIPS MUST BE WRITTEN FROM THE USER'S PERSPECTIVE. They are Quick Replies or Commands.",
+          "- Example good chips: ['PlayStation', 'Make it cheaper', 'Show Marvel options']",
+          "- Example bad chips: ['Does your brother like Marvel?'] -> NEVER ask a question inside a chip.",
+          "- Format them exactly like this on a new line at the very end of your response:",
+          'CHIPS: ["Option 1", "Option 2", "Option 3"]',
         ].join("\n")
       : [
           "You are the GiftGenie Business Assistant.",
@@ -520,7 +474,7 @@ export async function POST(req: Request) {
           system: `${systemPrompt}\n\n${runtimeTags}`,
           messages: finalMessages,
           ...(enableProductSearch ? { tools: { searchGifts } } : {}),
-          maxOutputTokens: 220,
+          maxOutputTokens: 2048,
           temperature: 0.4,
         }))
       : streamWithModelFallback(sellerModelFallbacks, (modelName) => ({
@@ -528,7 +482,7 @@ export async function POST(req: Request) {
           system: systemPrompt,
           messages: finalMessages,
           tools: { sellerAdvice: sellerAdviceTool },
-          maxOutputTokens: 220,
+          maxOutputTokens: 2048,
           temperature: 0.4,
         }));
 

@@ -61,6 +61,7 @@ async function fallbackMongoSearch(
     category: product.category,
     recipient: product.recipient ?? [],
     occasion: product.occasion ?? [],
+    description: product.description ?? '',
   }));
 
   return {

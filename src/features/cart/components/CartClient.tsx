@@ -167,8 +167,8 @@ export function CartClient() {
       </div>
 
       {/* Right: Summary Sidebar */}
-      <div className="lg:col-span-4 sticky top-32 space-y-6">
-        <div className="bg-surface-white rounded-[2rem] p-8 shadow-sm border border-primary-dark/5">
+      <div className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-32">
+        <div className="bg-surface-white rounded-[2rem] p-6 md:p-10 shadow-sm border border-primary-dark/5">
           <h2 className="text-2xl font-bold text-primary-dark font-serif mb-8">
             Order Summary
           </h2>
@@ -192,16 +192,16 @@ export function CartClient() {
           </div>
           
           <div className="pt-8 border-t border-primary-dark/5 mb-8">
-            <div className="flex justify-between items-end">
+            <div className="flex flex-wrap sm:flex-nowrap justify-between items-baseline sm:items-end gap-2">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-primary-dark/40 mb-2">
                   Total
                 </p>
-                <p className="text-4xl font-bold text-primary-dark tracking-tight">
+                <p className="text-3xl md:text-4xl font-bold text-primary-dark tracking-tight">
                   ₹{subtotal.toLocaleString("en-IN")}
                 </p>
               </div>
-              <p className="text-[10px] text-primary-dark/40 font-medium italic mb-1.5">
+              <p className="text-[10px] text-primary-dark/40 font-medium italic mb-1.5 w-full sm:w-auto text-right sm:text-left">
                 Taxes calculated at checkout
               </p>
             </div>
@@ -209,10 +209,10 @@ export function CartClient() {
           
           <button 
             onClick={() => router.push('/checkout')}
-            className="w-full bg-primary-dark text-white py-5 rounded-full font-bold text-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-[0_10px_30px_rgb(0,0,0,0.15)]"
+            className="w-full bg-primary-dark text-white py-4 md:py-5 rounded-full font-bold text-base md:text-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 md:gap-3 shadow-[0_10px_30px_rgb(0,0,0,0.15)] whitespace-nowrap"
           >
-            Proceed to Checkout
-            <ArrowRight className="w-5 h-5" />
+            <span>Proceed to Checkout</span>
+            <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
           
           <div className="mt-8 flex items-center gap-3 justify-center text-primary-dark/40">

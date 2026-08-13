@@ -31,6 +31,15 @@ import {
   Gift,
   Users,
   HandMetal,
+  Rocket,
+  Palette,
+  Gamepad2,
+  Plane,
+  Leaf,
+  Music,
+  Wine,
+  Trophy,
+  Camera,
   type LucideIcon,
 } from "lucide-react";
 import type { QuizQuestion } from "@/features/quiz/engine/quiz-engine";
@@ -81,6 +90,18 @@ const EMOJI_TO_ICON: Record<string, IconEntry> = {
   "🎧": { Icon: Headphones, color: "#8B5CF6" },
   "🧑": { Icon: User, color: "#3B82F6" },
   "🧓": { Icon: UserRound, color: "#F59E0B" },
+  // Dynamic extended
+  "🚀": { Icon: Rocket, color: "#EF4444" },
+  "🎨": { Icon: Palette, color: "#8B5CF6" },
+  "🎮": { Icon: Gamepad2, color: "#3B82F6" },
+  "✈️": { Icon: Plane, color: "#6B7280" },
+  "🌿": { Icon: Leaf, color: "#22C55E" },
+  "☕": { Icon: Coffee, color: "#F59E0B" },
+  "🎵": { Icon: Music, color: "#EC4899" },
+  "🧸": { Icon: Baby, color: "#F59E0B" },
+  "🍷": { Icon: Wine, color: "#EF4444" },
+  "⚽": { Icon: Trophy, color: "#F97316" },
+  "📸": { Icon: Camera, color: "#6B7280" },
 };
 
 type QuizStepProps = {

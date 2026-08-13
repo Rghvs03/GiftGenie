@@ -25,5 +25,6 @@ export function mapTypesenseHit(hit: HitLike): ProductSearchResultItem | null {
     category: String(document.category ?? 'Other'),
     recipient: Array.isArray(document.recipient) ? (document.recipient as string[]) : [],
     occasion: Array.isArray(document.occasion) ? (document.occasion as string[]) : [],
+    description: String(document.description ?? ''),
   };
 }

@@ -21,25 +21,21 @@ export function ProductActions({ product }: { product: any }) {
       name: product.name,
       variant: "Standard",
       price: product.price,
-      image: product.image || "/images/placeholder.png",
+      image: product.images?.[0] || product.image || "/images/placeholder.png",
       quantity: quantity,
     });
     toast.success(`Added ${quantity} ${product.name} to cart`);
     router.push("/cart");
   };
 
-  const handleTryInAR = () => {
-    toast.success("✨ AR Experience coming soon!", {
-      description: "We are bringing immersive AR to GiftGenie soon.",
-    });
-  };
+
 
   const handleGrabItNow = () => {
     addItem({
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.image || "/images/placeholder.png",
+      image: product.images?.[0] || product.image || "/images/placeholder.png",
       variant: "Standard",
       quantity: quantity
     });
@@ -89,15 +85,7 @@ export function ProductActions({ product }: { product: any }) {
           </button>
         </div>
         
-        <div className="relative">
-          <button 
-            onClick={handleTryInAR}
-            className="w-full border-2 border-primary-dark text-primary-dark rounded-full py-4 px-8 font-bold text-lg hover:bg-primary-dark/5 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-          >
-            <span>Try in AR</span>
-            <View className="w-5 h-5" />
-          </button>
-        </div>
+
       </div>
     </div>
   );

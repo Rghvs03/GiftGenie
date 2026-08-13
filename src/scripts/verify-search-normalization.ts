@@ -1,4 +1,4 @@
-import { normalizeQuery } from '../services/search/normalizeQuery';
+import { normalizeQuery } from '@/features/search/services/normalizeQuery';
 
 const testQueries = [
   'I want a gift for my mother',

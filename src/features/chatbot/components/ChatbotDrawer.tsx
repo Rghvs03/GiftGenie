@@ -13,8 +13,9 @@ import {
   Paperclip,
   ImageIcon,
   Pointer,
+  RefreshCcw,
 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 interface ChatbotDrawerProps {
@@ -31,13 +32,14 @@ type ChatFilePart = {
 
 export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const mode = pathname.startsWith("/admin") ? "seller" : "customer";
 
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<ChatFilePart[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, setMessages, sendMessage, status, error, clearError } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
     }),
@@ -45,6 +47,43 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
       console.error("useChat Error:", err);
     },
   });
+
+  // Hydrate from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`giftgenie_chat_messages_${mode}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to restore chat history", e);
+    }
+  }, [mode, setMessages]);
+
+  // Persist to localStorage on update
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem(`giftgenie_chat_messages_${mode}`, JSON.stringify(messages));
+    }
+  }, [messages, mode]);
+
+  const clearChat = () => {
+    setMessages([]);
+    if (clearError) clearError();
+    localStorage.removeItem(`giftgenie_chat_messages_${mode}`);
+    setInput("");
+    setAttachments([]);
+  };
+
+  const getFriendlyErrorMessage = (errMsg: string) => {
+    if (errMsg.toLowerCase().includes("rate limit") || errMsg.includes("429")) {
+      return "The Genie is currently helping too many users! Please take a quick breather and try again in a few minutes.";
+    }
+    return "Oops! The Genie encountered a magical glitch. Please try asking again.";
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -168,22 +207,29 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-on-surface cursor-pointer focus:outline-none"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {messages.length > 0 && (
+                  <button
+                    onClick={clearChat}
+                    className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-on-surface cursor-pointer focus:outline-none transition-colors"
+                    title="Start New Chat"
+                  >
+                    <RefreshCcw className="w-4 h-4 text-primary-dark/70" />
+                  </button>
+                )}
+                <button
+                  onClick={onClose}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 text-on-surface cursor-pointer focus:outline-none transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Messages Area */}
-            <div
-              className={`flex-1 p-6 space-y-6 scrollbar-brand ${
-                messages.length === 0 ? "overflow-y-hidden" : "overflow-y-auto"
-              } bg-[#C7F33E]`}
-            >
+            <div className="flex-1 p-6 space-y-6 scrollbar-brand overflow-y-auto flex flex-col bg-[#C7F33E]">
               {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-full text-center">
+                <div className="flex flex-col items-center text-center my-auto py-4">
                   <div className="mb-4 rounded-full bg-[#C7F33E]/15 p-2">
                     <NextImage
                       src="/images/gift_genie_mascot.webp"
@@ -196,16 +242,70 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                   <h4 className="font-serif text-xl font-bold mb-2 text-black">
                     Hello, I'm the Genie.
                   </h4>
-                  <p className="text-sm font-medium text-black">
+                  <p className="text-sm font-medium text-black mb-6">
                     How can I help you{" "}
                     {mode === "customer"
                       ? "find the perfect gift"
                       : "optimize your store"}{" "}
                     today?
                   </p>
+                  {mode === "customer" && (
+                    <div className="flex flex-col gap-2 w-full max-w-xs mx-auto">
+                      {[
+                        "Help me find a gift for my Dad under ₹5000",
+                        "I need a premium Anniversary gift for my wife",
+                        "What are some unique gifts for a Marvel fan?"
+                      ].map((q, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            setInput(q);
+                            setTimeout(() => {
+                              const form = document.querySelector('form');
+                              if (form) form.requestSubmit();
+                            }, 50);
+                          }}
+                          className="px-4 py-3 bg-white/70 hover:bg-white text-primary-dark rounded-xl text-sm font-medium text-left transition shadow-sm border border-black/5"
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
-              {messages.map((message) => (
+              {messages.map((message) => {
+                let chips: string[] = [];
+                let displayText = "";
+
+                // Extract and parse CHIPS: [...]
+                const rawText = message.parts
+                  ?.filter((p: any) => p.type === "text")
+                  .map((p: any) => p.text)
+                  .join("") || (message as any).content || "";
+                
+                if (message.role === "assistant") {
+                  console.log("ASSISTANT MESSAGE:", {
+                    id: message.id,
+                    content: (message as any).content,
+                    parts: message.parts,
+                    rawText
+                  });
+                }
+                
+                const chipMatch = rawText.match(/CHIPS:\s*(\[.*?\])/s);
+                if (chipMatch && chipMatch[1]) {
+                  try {
+                    // Try to parse the array, but be fault-tolerant
+                    const parsed = JSON.parse(chipMatch[1].replace(/'/g, '"'));
+                    if (Array.isArray(parsed)) chips = parsed;
+                  } catch(e) {}
+                  displayText = rawText.replace(/CHIPS:\s*\[.*?\]/s, "").trim();
+                } else {
+                  displayText = rawText;
+                }
+
+                return (
                 <div key={message.id}>
                   <div
                     className={`flex flex-col gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}
@@ -234,20 +334,32 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                     <div
                       className={`px-5 py-4 rounded-2xl max-w-[90%] shadow-sm ${message.role === "user" ? "bg-[#0F0F0F] text-white rounded-tr-none" : "bg-white text-primary-dark rounded-tl-none border border-black/5"}`}
                     >
-                      {(() => {
-                        const textParts =
-                          message.parts
-                            ?.filter((p: any) => p.type === "text")
-                            .map((p: any) => p.text)
-                            .join("") || "";
-                        const displayText =
-                          (message as any).content || textParts;
-                        return displayText ? (
-                          <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                            {displayText}
-                          </p>
-                        ) : null;
-                      })()}
+                      {displayText ? (
+                        <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                          {displayText}
+                        </p>
+                      ) : null}
+
+                      {/* Render Chips for Assistant Messages */}
+                      {message.role === "assistant" && chips.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-black/5">
+                          {chips.map((chip, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                setInput(chip);
+                                setTimeout(() => {
+                                  const form = document.querySelector('form');
+                                  if (form) form.requestSubmit();
+                                }, 50);
+                              }}
+                              className="px-3 py-1.5 bg-[#C7F33E]/20 hover:bg-[#C7F33E]/40 text-primary-dark rounded-full text-xs font-bold transition border border-[#C7F33E]/30 text-left"
+                            >
+                              {chip}
+                            </button>
+                          ))}
+                        </div>
+                      )}
 
                       {/* Render Attachments */}
                       {(
@@ -344,7 +456,11 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                                   {products.map((p: any) => (
                                     <div
                                       key={p.id}
-                                      className="bg-background p-3 rounded-xl flex gap-3 cursor-pointer hover:bg-surface-container-high transition-colors border border-black/5"
+                                      onClick={() => {
+                                        onClose();
+                                        router.push(`/product/${p.slug}`);
+                                      }}
+                                      className="bg-background p-3 rounded-xl flex gap-3 cursor-pointer hover:bg-surface-container-high transition-colors border border-black/5 group relative"
                                     >
                                       {p.images?.[0] ? (
                                         <img
@@ -356,15 +472,15 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                                         <div className="w-14 h-14 bg-black/5 rounded-lg shrink-0" />
                                       )}
                                       <div className="flex flex-col justify-center">
-                                        <h4 className="font-serif font-bold text-sm line-clamp-1">
+                                        <h4 className="font-serif font-bold text-sm line-clamp-1 group-hover:text-primary-dark transition-colors">
                                           {p.name}
                                         </h4>
                                         <p className="font-sans font-bold text-xs mt-1">
                                           ₹{p.price.toLocaleString("en-IN")}
                                         </p>
-                                        {(p as any).reason ? (
-                                          <p className="font-sans text-[10px] text-primary-dark/50 mt-1 line-clamp-1">
-                                            {(p as any).reason}
+                                        {p.aiJustification || p.reason ? (
+                                          <p className="font-sans text-[10px] text-primary-dark/70 mt-1 line-clamp-2 leading-relaxed">
+                                            {p.aiJustification || p.reason}
                                           </p>
                                         ) : null}
                                       </div>
@@ -392,15 +508,16 @@ export function ChatbotDrawer({ isOpen, onClose }: ChatbotDrawerProps) {
                     </div>
                   </div>
                 </div>
-              ))}
+              );
+            })}
               <div ref={messagesEndRef} className="h-4" />
             </div>
 
             {/* Input Form */}
             <div className="p-6 bg-white/80 backdrop-blur-md border-t border-black/5 flex flex-col gap-2">
               {error && (
-                <div className="bg-red-50 text-red-500 text-xs font-bold p-2 rounded-lg text-center border border-red-100 mb-2">
-                  API Error: {error.message}
+                <div className="bg-black/5 text-primary-dark/90 text-xs font-bold p-3 rounded-xl text-center border border-black/10 mb-2 shadow-sm leading-relaxed">
+                  {getFriendlyErrorMessage(error.message)}
                 </div>
               )}
               <form

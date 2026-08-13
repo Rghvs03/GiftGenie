@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/shared/ProductCard";
 import { ProductActions } from "@/features/storefront/components/ProductActions";
+import { ProductImageCarousel } from "@/features/storefront/components/ProductImageCarousel";
 import { Star, StarHalf } from "lucide-react";
 import Link from "next/link";
 
@@ -54,31 +55,8 @@ export default async function ProductDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-32 items-start">
           
           {/* Left: Product Image (50%) */}
-          <div className="lg:col-span-6 sticky top-32">
-            <div className="bg-surface-white rounded-[2rem] overflow-hidden relative w-full aspect-square lg:aspect-auto lg:h-[calc(100vh-12rem)] max-h-[700px] flex items-center justify-center p-8 group shadow-sm border border-primary-dark/5">
-              
-              {/* AR Badge */}
-              <div className="absolute top-6 left-6 md:top-8 md:left-8 z-10 bg-secondary/10 backdrop-blur-md border border-secondary/20 text-secondary-dark px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2">
-                <span>✨ AR Ready</span>
-              </div>
-              
-              <img 
-                src={product.images[0] || "/images/placeholder.png"}
-                alt={product.name}
-                className="max-w-full max-h-full w-auto h-auto rounded-3xl mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out shadow-sm"
-              />
-
-              {/* Thumbnails / Perspective selection */}
-              <div className="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
-                <div className="w-2.5 h-2.5 rounded-full bg-primary-dark transition-all"></div>
-                {product.images.length > 1 && (
-                  <div className="w-2.5 h-2.5 rounded-full bg-primary-dark/20 transition-all hover:bg-primary-dark/40 cursor-pointer"></div>
-                )}
-                {product.images.length > 2 && (
-                  <div className="w-2.5 h-2.5 rounded-full bg-primary-dark/20 transition-all hover:bg-primary-dark/40 cursor-pointer"></div>
-                )}
-              </div>
-            </div>
+          <div className="lg:col-span-6 lg:sticky lg:top-32">
+            <ProductImageCarousel images={product.images} alt={product.name} />
           </div>
 
           {/* Right: Product Information (50%) */}
@@ -111,12 +89,12 @@ export default async function ProductDetailPage({
               </div>
               
               <div className="mb-10">
-                <div className="flex items-baseline gap-4">
-                  <p className="text-4xl font-bold text-primary-dark tracking-tight">
+                <div className="flex flex-wrap items-baseline gap-2 md:gap-4">
+                  <p className="text-3xl md:text-4xl font-bold text-primary-dark tracking-tight">
                     ₹{product.price.toFixed(2)}
                   </p>
                   {product.originalPrice && (
-                    <p className="text-xl text-primary-dark/40 line-through font-medium">
+                    <p className="text-lg md:text-xl text-primary-dark/40 line-through font-medium">
                       ₹{product.originalPrice.toFixed(2)}
                     </p>
                   )}

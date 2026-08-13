@@ -9,6 +9,8 @@ export type QuizAnswers = {
   style?: string;
   interest?: string;
   ageGroup?: string;
+  dynamicTag?: string;
+  [key: string]: any;
 };
 
 export type QuizOption = {
@@ -151,7 +153,7 @@ const REFINEMENT_QUESTIONS: QuizQuestion[] = [
 // ---------------------------------------------------------------------------
 
 const CONFIDENCE_THRESHOLD = 70;
-const MAX_QUESTIONS = 5;
+const MAX_QUESTIONS = 4;
 
 // ---------------------------------------------------------------------------
 // Confidence Scoring
@@ -285,9 +287,11 @@ export function parseBudgetValue(value: string): [number, number] {
 export function buildSearchParams(answers: QuizAnswers) {
   const tags: string[] = [];
 
-  if (answers.style) tags.push(answers.style);
-  if (answers.interest) tags.push(answers.interest);
-  if (answers.ageGroup) tags.push(answers.ageGroup);
+  for (const [key, value] of Object.entries(answers)) {
+    if (!["recipient", "occasion", "budget"].includes(key) && typeof value === "string" && value.trim() !== "") {
+      tags.push(value);
+    }
+  }
 
   return {
     recipient: answers.recipient,

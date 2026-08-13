@@ -2,7 +2,7 @@ import { loadEnvConfig } from '@next/env';
 
 loadEnvConfig(process.cwd());
 
-import { getTypesenseClient, getTypesenseCollectionName } from '../lib/typesense';
+import { getTypesenseClient, getTypesenseCollectionName } from '@/features/search/services/typesense';
 
 async function createCollection() {
   const client = getTypesenseClient();

@@ -3,10 +3,10 @@ import { loadEnvConfig } from '@next/env';
 
 loadEnvConfig(process.cwd());
 
-import { connectDB } from '../server/db';
-import Product from '../models/Product';
-import { getTypesenseClient, getTypesenseCollectionName } from '../lib/typesense';
-import { mapProductToTypesenseDoc } from '../services/search/mapProductToTypesenseDoc';
+import { connectDB } from '@/server/db';
+import Product from '@/server/models/Product';
+import { getTypesenseClient, getTypesenseCollectionName } from '@/features/search/services/typesense';
+import { mapProductToTypesenseDoc } from '@/features/search/services/mapProductToTypesenseDoc';
 
 async function backfillProducts() {
   await connectDB();

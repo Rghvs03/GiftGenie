@@ -6,11 +6,11 @@ import { X } from "lucide-react";
 import {
   type QuizAnswers,
   type QuizQuestion,
-  getNextQuestion,
   parseBudgetValue,
   buildSearchParams,
   getProgressPercent,
 } from "@/features/quiz/engine/quiz-engine";
+import { getDynamicNextQuestion } from "@/features/quiz/engine/quiz-actions";
 import { QuizStep } from "./QuizStep";
 import { QuizLoading } from "./QuizLoading";
 import { QuizResults } from "./QuizResults";
@@ -41,12 +41,14 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
     null,
   );
   const [products, setProducts] = useState<Product[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // Initialize first question when quiz opens
   useEffect(() => {
     if (isOpen) {
-      const firstQ = getNextQuestion({}, 0);
-      setCurrentQuestion(firstQ);
+      getDynamicNextQuestion({}, 0).then((res) => {
+        setCurrentQuestion(res.nextQuestion);
+      });
     }
   }, [isOpen]);
 
@@ -89,8 +91,8 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
   }, []);
 
   const handleSelect = useCallback(
-    (value: string) => {
-      if (!currentQuestion) return;
+    async (value: string) => {
+      if (!currentQuestion || isGenerating) return;
 
       // Build updated answers
       const updatedAnswers = { ...answers };
@@ -108,18 +110,26 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
 
       setAnswers(updatedAnswers);
       setQuestionsAsked(newQuestionsAsked);
+      setIsGenerating(true);
 
-      // Ask the engine what's next
-      const nextQ = getNextQuestion(updatedAnswers, newQuestionsAsked);
+      try {
+        // Ask the AI engine what's next
+        const res = await getDynamicNextQuestion(updatedAnswers, newQuestionsAsked);
 
-      if (nextQ === null) {
-        // Engine says we're done — go fetch products
+        if (res.isDone || res.nextQuestion === null) {
+          // Engine says we're done — go fetch products
+          fetchRecommendations(updatedAnswers);
+        } else {
+          setCurrentQuestion(res.nextQuestion);
+        }
+      } catch (err) {
+        console.error("Failed to generate next question:", err);
         fetchRecommendations(updatedAnswers);
-      } else {
-        setCurrentQuestion(nextQ);
+      } finally {
+        setIsGenerating(false);
       }
     },
-    [answers, currentQuestion, questionsAsked, fetchRecommendations],
+    [answers, currentQuestion, questionsAsked, fetchRecommendations, isGenerating],
   );
 
   const handleRetry = useCallback(() => {
@@ -127,7 +137,9 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
     setAnswers({});
     setQuestionsAsked(0);
     setProducts([]);
-    setCurrentQuestion(getNextQuestion({}, 0));
+    getDynamicNextQuestion({}, 0).then((res) => {
+      setCurrentQuestion(res.nextQuestion);
+    });
   }, []);
 
   const handleClose = useCallback(() => {
@@ -136,7 +148,7 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
     setAnswers({});
     setQuestionsAsked(0);
     setProducts([]);
-    setCurrentQuestion(getNextQuestion({}, 0));
+    setCurrentQuestion(null);
     onClose();
   }, [onClose]);
 
@@ -180,7 +192,16 @@ export function GiftQuiz({ isOpen, onClose }: GiftQuizProps) {
           {/* Content */}
           <div className="relative z-[55] w-full h-full flex items-center justify-center overflow-hidden">
             <AnimatePresence mode="wait">
-              {phase === "quiz" && currentQuestion && (
+              {phase === "quiz" && isGenerating && (
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <div className="w-12 h-12 border-4 border-primary-dark/20 border-t-primary-dark rounded-full animate-spin" />
+                  <p className="text-primary-dark font-sans font-medium text-sm animate-pulse">
+                    The Genie is thinking...
+                  </p>
+                </div>
+              )}
+
+              {phase === "quiz" && currentQuestion && !isGenerating && (
                 <QuizStep
                   key={`step-${currentQuestion.id}`}
                   question={currentQuestion}
